@@ -3,6 +3,7 @@
 -- GitHub: https://github.com/aryan-badatya-analyst
 -- Dialect: MySQL 8+
 -- Database: parks_and_recreation (practice schema)
+-- Important questions: Q9, Q22, Q24, Q34, Q40, Q46, Q48, Q52, Q53, Q55, Q56, Q57, Q58, Q60, Q63, Q65, Q71
 
 -- ====================================================================
 -- 1. SELECT, WHERE, FILTERING & SORTING
@@ -64,7 +65,7 @@ FROM parks_and_recreation.employee_demographics
 WHERE NOT (gender = 'Female');
 
 
--- Q9: Find employees whose first name starts with A.
+-- Q9 [IMPORTANT]: Find employees whose first name starts with A.
 
 SELECT *
 FROM parks_and_recreation.employee_demographics
@@ -158,7 +159,7 @@ FROM parks_and_recreation.employee_salary
 GROUP BY occupation;
 
 
--- Q22: Show genders whose average age is greater than 40.
+-- Q22 [IMPORTANT]: Show genders whose average age is greater than 40.
 
 SELECT gender, AVG(age) AS average_age
 FROM parks_and_recreation.employee_demographics
@@ -174,7 +175,7 @@ GROUP BY occupation
 HAVING AVG(salary) > 50000;
 
 
--- Q24: Alias average salary and use the alias in HAVING.
+-- Q24 [IMPORTANT]: Alias average salary and use the alias in HAVING.
 
 SELECT occupation, AVG(salary) AS avg_salary
 FROM parks_and_recreation.employee_salary
@@ -268,7 +269,7 @@ INNER JOIN parks_and_recreation.parks_departments AS pd
   ON sal.dept_id = pd.department_id;
 
 
--- Q34: Write a self join on employee_salary to compare two employee records.
+-- Q34 [IMPORTANT]: Write a self join on employee_salary to compare two employee records.
 
 SELECT sal.employee_id,
        CONCAT(sal.first_name, ' ', sal.last_name) AS employee_name,
@@ -284,7 +285,7 @@ ORDER BY sal.employee_id, sal2.employee_id;
 
 -- Q35: Explain with a query result how INNER JOIN differs from LEFT JOIN.
 
--- INNER JOIN: only matching demographics and salary records
+-- INNER JOIN: 11 rows — only employees with a demographic record
 SELECT dm.employee_id,
        CONCAT(dm.first_name, ' ', dm.last_name) AS full_name,
        sal.occupation,
@@ -293,14 +294,15 @@ FROM parks_and_recreation.employee_demographics AS dm
 INNER JOIN parks_and_recreation.employee_salary AS sal
   ON dm.employee_id = sal.employee_id;
 
--- LEFT JOIN: every demographic record is kept
-SELECT dm.employee_id,
-       CONCAT(dm.first_name, ' ', dm.last_name) AS full_name,
-       sal.occupation,
-       sal.salary
-FROM parks_and_recreation.employee_demographics AS dm
-LEFT JOIN parks_and_recreation.employee_salary AS sal
-  ON dm.employee_id = sal.employee_id;
+-- LEFT JOIN from salary: all 12 salary records are kept
+SELECT sal.employee_id,
+       CONCAT(sal.first_name, ' ', sal.last_name) AS full_name,
+       sal.salary,
+       dm.age,
+       dm.gender
+FROM parks_and_recreation.employee_salary AS sal
+LEFT JOIN parks_and_recreation.employee_demographics AS dm
+  ON sal.employee_id = dm.employee_id;
 
 
 -- ====================================================================
@@ -352,7 +354,7 @@ FROM parks_and_recreation.employee_salary
 WHERE salary >= 50000;
 
 
--- Q40: Order the final UNION result by last name.
+-- Q40 [IMPORTANT]: Order the final UNION result by last name.
 
 WITH combined AS (
     SELECT first_name, last_name
@@ -405,7 +407,7 @@ SELECT SUBSTRING(first_name, 1, 3) AS nickname
 FROM parks_and_recreation.employee_demographics;
 
 
--- Q46: Replace a character or word in a text value using REPLACE.
+-- Q46 [IMPORTANT]: Replace a character or word in a text value using REPLACE.
 
 SELECT REPLACE(first_name, 'a', 'A') AS replaced_first_name
 FROM parks_and_recreation.employee_demographics;
@@ -422,7 +424,7 @@ WHERE LENGTH(first_name) > 5;
 -- 6. CASE STATEMENTS
 -- ====================================================================
 
--- Q48: Label employees 'Young', 'Middle-aged', or 'Older' based on age.
+-- Q48 [IMPORTANT]: Label employees 'Young', 'Middle-aged', or 'Older' based on age.
 
 SELECT first_name,
        age,
@@ -469,7 +471,7 @@ SELECT first_name,
 FROM parks_and_recreation.employee_demographics;
 
 
--- Q52: Group by an age-category CASE expression and count employees.
+-- Q52 [IMPORTANT]: Group by an age-category CASE expression and count employees.
 
 SELECT CASE
            WHEN age < 30 THEN 'Young'
@@ -485,7 +487,7 @@ GROUP BY age_category;
 -- 7. SUBQUERIES
 -- ====================================================================
 
--- Q53: Find employees earning more than the overall average salary.
+-- Q53 [IMPORTANT]: Find employees earning more than the overall average salary.
 
 SELECT CONCAT(first_name, ' ', last_name) AS full_name,
        salary
@@ -507,7 +509,7 @@ WHERE age > (
 );
 
 
--- Q55: Use a FROM subquery to calculate average age and maximum age, then query it.
+-- Q55 [IMPORTANT]: Use a FROM subquery to calculate average age and maximum age, then query it.
 
 SELECT AVG(age) AS average_age,
        MAX(age) AS maximum_age
@@ -517,7 +519,7 @@ FROM (
 ) AS age_summary;
 
 
--- Q56: Find employees earning more than the average salary for their occupation.
+-- Q56 [IMPORTANT]: Find employees earning more than the average salary for their occupation.
 
 SELECT sal.employee_id,
        CONCAT(sal.first_name, ' ', sal.last_name) AS full_name,
@@ -531,7 +533,7 @@ WHERE sal.salary > (
 );
 
 
--- Q57: Use IN with a subquery to find employees in listed parks departments.
+-- Q57 [IMPORTANT]: Use IN with a subquery to find employees in listed parks departments.
 
 SELECT *
 FROM parks_and_recreation.employee_salary
@@ -541,7 +543,7 @@ WHERE dept_id IN (
 );
 
 
--- Q58: Alias calculated subquery columns and use those aliases in the outer query.
+-- Q58 [IMPORTANT]: Alias calculated subquery columns and use those aliases in the outer query.
 
 SELECT gender, avg_age, max_age
 FROM (
@@ -567,7 +569,7 @@ SELECT first_name,
 FROM parks_and_recreation.employee_salary;
 
 
--- Q60: Calculate average salary by gender while retaining every employee row.
+-- Q60 [IMPORTANT]: Calculate average salary by gender while retaining every employee row.
 
 WITH salary_demographics AS (
     SELECT dm.first_name,
@@ -612,7 +614,7 @@ FROM parks_and_recreation.employee_salary
 ORDER BY salary DESC;
 
 
--- Q63: Rank employees by salary using RANK and observe ties.
+-- Q63 [IMPORTANT]: Rank employees by salary using RANK and observe ties.
 
 SELECT RANK() OVER (ORDER BY salary DESC) AS salary_rank,
        CONCAT(first_name, ' ', last_name) AS full_name,
@@ -638,7 +640,7 @@ FROM parks_and_recreation.employee_salary
 ORDER BY salary DESC;
 
 
--- Q65: Partition by gender and rank salaries within each gender.
+-- Q65 [IMPORTANT]: Partition by gender and rank salaries within each gender.
 
 WITH employee_salaries AS (
     SELECT dm.employee_id,
@@ -748,7 +750,7 @@ SELECT gender,
 FROM salary_summary;
 
 
--- Q71: Use a CTE as an intermediate step in a demographics-salary join.
+-- Q71 [IMPORTANT]: Use a CTE as an intermediate step in a demographics-salary join.
 
 WITH employee_demographics AS (
     SELECT employee_id,
@@ -771,4 +773,3 @@ INNER JOIN parks_and_recreation.employee_salary AS s
 -- Q72: Explain why CTEs can make complex queries easier to read.
 
 -- CTEs make complex queries easier to read by splitting the logic into named steps. Each step has a clear purpose, can be inspected or tested on its own, and the final query reads in the same order in which the data is prepared. This reduces deeply nested subqueries and makes the query easier to maintain.
-
