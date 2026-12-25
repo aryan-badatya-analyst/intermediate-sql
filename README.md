@@ -4,6 +4,15 @@ A structured collection of **72 SQL practice questions and my worked solutions**
 
 This repository is part of my data analytics learning journey. Each question is paired with its SQL solution so the reasoning is easy to review and revisit.
 
+> ⭐ **Important:** Questions marked with a star are high-yield patterns I want to revise before interviews.
+
+---
+
+<!-- important-legend -->
+## ⭐ Important questions
+
+**Q9 · Q22 · Q24 · Q34 · Q40 · Q46 · Q48 · Q52 · Q53 · Q55 · Q56 · Q57 · Q58 · Q60 · Q63 · Q65 · Q71**
+
 ---
 
 ## Topics covered
@@ -22,18 +31,23 @@ This repository is part of my data analytics learning journey. Each question is 
 
 **Total: 72 questions**
 
-## Practice schema
+## Practice database
 
-The queries use the `parks_and_recreation` MySQL practice database:
+The queries use the `parks_and_recreation` MySQL 8+ practice database. The schema setup and sample data are included in the repository:
 
-- `employee_demographics(employee_id, first_name, last_name, age, gender, birth_date)`
-- `employee_salary(employee_id, first_name, last_name, occupation, salary, dept_id)`
-- `parks_departments(department_id, department_name)`
+- `database/Parks_and_Rec_Create_db.sql` — creates `employee_demographics`, `employee_salary`, and `parks_departments`, then inserts 11 demographic records, 12 salary records, and 6 departments.
+
+### Run locally
+
+1. Import `database/Parks_and_Rec_Create_db.sql` into MySQL 8+.
+2. Run individual queries from this README or execute `queries.sql`.
 
 ## Repository contents
 
 - `README.md` — all questions with their solutions and brief explanations
-- `queries.sql` — the same solutions in one runnable SQL file with numbered comments
+- `queries.sql` — all solutions in one runnable SQL file with numbered comments
+- `database/Parks_and_Rec_Create_db.sql` — database schema and sample data used for practice
+
 
 > **Dialect:** MySQL 8+. Some questions deliberately contain more than one query so the results can be compared.
 
@@ -107,7 +121,7 @@ FROM parks_and_recreation.employee_demographics
 WHERE NOT (gender = 'Female');
 ```
 
-### Q9. Find employees whose first name starts with A.
+### Q9. ⭐ **Important** — Find employees whose first name starts with A.
 
 ```sql
 SELECT *
@@ -214,7 +228,7 @@ FROM parks_and_recreation.employee_salary
 GROUP BY occupation;
 ```
 
-### Q22. Show genders whose average age is greater than 40.
+### Q22. ⭐ **Important** — Show genders whose average age is greater than 40.
 
 ```sql
 SELECT gender, AVG(age) AS average_age
@@ -232,7 +246,7 @@ GROUP BY occupation
 HAVING AVG(salary) > 50000;
 ```
 
-### Q24. Alias average salary and use the alias in HAVING.
+### Q24. ⭐ **Important** — Alias average salary and use the alias in HAVING.
 
 ```sql
 SELECT occupation, AVG(salary) AS avg_salary
@@ -342,7 +356,7 @@ INNER JOIN parks_and_recreation.parks_departments AS pd
   ON sal.dept_id = pd.department_id;
 ```
 
-### Q34. Write a self join on employee_salary to compare two employee records.
+### Q34. ⭐ **Important** — Write a self join on employee_salary to compare two employee records.
 
 ```sql
 SELECT sal.employee_id,
@@ -362,7 +376,7 @@ ORDER BY sal.employee_id, sal2.employee_id;
 ### Q35. Explain with a query result how INNER JOIN differs from LEFT JOIN.
 
 ```sql
--- INNER JOIN: only matching demographics and salary records
+-- INNER JOIN: 11 rows — only employees with a demographic record
 SELECT dm.employee_id,
        CONCAT(dm.first_name, ' ', dm.last_name) AS full_name,
        sal.occupation,
@@ -371,17 +385,18 @@ FROM parks_and_recreation.employee_demographics AS dm
 INNER JOIN parks_and_recreation.employee_salary AS sal
   ON dm.employee_id = sal.employee_id;
 
--- LEFT JOIN: every demographic record is kept
-SELECT dm.employee_id,
-       CONCAT(dm.first_name, ' ', dm.last_name) AS full_name,
-       sal.occupation,
-       sal.salary
-FROM parks_and_recreation.employee_demographics AS dm
-LEFT JOIN parks_and_recreation.employee_salary AS sal
-  ON dm.employee_id = sal.employee_id;
+-- LEFT JOIN from salary: all 12 salary records are kept
+SELECT sal.employee_id,
+       CONCAT(sal.first_name, ' ', sal.last_name) AS full_name,
+       sal.salary,
+       dm.age,
+       dm.gender
+FROM parks_and_recreation.employee_salary AS sal
+LEFT JOIN parks_and_recreation.employee_demographics AS dm
+  ON sal.employee_id = dm.employee_id;
 ```
 
-> **INNER JOIN** returns only rows with a match in both tables. **LEFT JOIN** returns every row from `employee_demographics`, even when there is no salary match; unmatched salary columns contain `NULL`. The LEFT JOIN result therefore has the same number of rows or more.
+> **INNER JOIN** returns 11 rows: only employees with a match in both tables. The **LEFT JOIN** starts from `employee_salary` and keeps all 12 salary records. Ron Swanson (`employee_id = 2`) has no demographic match, so his `age` and `gender` appear as `NULL`. Starting the LEFT JOIN from `employee_demographics` would return 11 rows here because every demographic record has a salary match in this dataset.
 
 ## 4. UNION & UNION ALL
 
@@ -440,7 +455,7 @@ FROM parks_and_recreation.employee_salary
 WHERE salary >= 50000;
 ```
 
-### Q40. Order the final UNION result by last name.
+### Q40. ⭐ **Important** — Order the final UNION result by last name.
 
 ```sql
 WITH combined AS (
@@ -501,7 +516,7 @@ FROM parks_and_recreation.employee_demographics;
 
 > Starts at position 1 and returns three characters.
 
-### Q46. Replace a character or word in a text value using REPLACE.
+### Q46. ⭐ **Important** — Replace a character or word in a text value using REPLACE.
 
 ```sql
 SELECT REPLACE(first_name, 'a', 'A') AS replaced_first_name
@@ -518,7 +533,7 @@ WHERE LENGTH(first_name) > 5;
 
 ## 6. CASE statements
 
-### Q48. Label employees 'Young', 'Middle-aged', or 'Older' based on age.
+### Q48. ⭐ **Important** — Label employees 'Young', 'Middle-aged', or 'Older' based on age.
 
 ```sql
 SELECT first_name,
@@ -569,7 +584,7 @@ SELECT first_name,
 FROM parks_and_recreation.employee_demographics;
 ```
 
-### Q52. Group by an age-category CASE expression and count employees.
+### Q52. ⭐ **Important** — Group by an age-category CASE expression and count employees.
 
 ```sql
 SELECT CASE
@@ -586,7 +601,7 @@ GROUP BY age_category;
 
 ## 7. Subqueries
 
-### Q53. Find employees earning more than the overall average salary.
+### Q53. ⭐ **Important** — Find employees earning more than the overall average salary.
 
 ```sql
 SELECT CONCAT(first_name, ' ', last_name) AS full_name,
@@ -610,7 +625,7 @@ WHERE age > (
 );
 ```
 
-### Q55. Use a FROM subquery to calculate average age and maximum age, then query it.
+### Q55. ⭐ **Important** — Use a FROM subquery to calculate average age and maximum age, then query it.
 
 ```sql
 SELECT AVG(age) AS average_age,
@@ -621,7 +636,7 @@ FROM (
 ) AS age_summary;
 ```
 
-### Q56. Find employees earning more than the average salary for their occupation.
+### Q56. ⭐ **Important** — Find employees earning more than the average salary for their occupation.
 
 ```sql
 SELECT sal.employee_id,
@@ -638,7 +653,7 @@ WHERE sal.salary > (
 
 > The subquery is correlated: for each employee, it calculates the average salary of that employee's occupation.
 
-### Q57. Use IN with a subquery to find employees in listed parks departments.
+### Q57. ⭐ **Important** — Use IN with a subquery to find employees in listed parks departments.
 
 ```sql
 SELECT *
@@ -649,7 +664,7 @@ WHERE dept_id IN (
 );
 ```
 
-### Q58. Alias calculated subquery columns and use those aliases in the outer query.
+### Q58. ⭐ **Important** — Alias calculated subquery columns and use those aliases in the outer query.
 
 ```sql
 SELECT gender, avg_age, max_age
@@ -677,7 +692,7 @@ SELECT first_name,
 FROM parks_and_recreation.employee_salary;
 ```
 
-### Q60. Calculate average salary by gender while retaining every employee row.
+### Q60. ⭐ **Important** — Calculate average salary by gender while retaining every employee row.
 
 ```sql
 WITH salary_demographics AS (
@@ -729,7 +744,7 @@ ORDER BY salary DESC;
 
 > The ordering must be inside `OVER (...)`: the window function is calculated before the final `ORDER BY`.
 
-### Q63. Rank employees by salary using RANK and observe ties.
+### Q63. ⭐ **Important** — Rank employees by salary using RANK and observe ties.
 
 ```sql
 SELECT RANK() OVER (ORDER BY salary DESC) AS salary_rank,
@@ -761,7 +776,7 @@ ORDER BY salary DESC;
 
 > For equal salaries, both return the same rank. `RANK()` then jumps to the next rank number, while `DENSE_RANK()` increments by one. For example, a two-way tie at the top gets rank 1 for both rows, then 3 with `RANK()` and 2 with `DENSE_RANK()`.
 
-### Q65. Partition by gender and rank salaries within each gender.
+### Q65. ⭐ **Important** — Partition by gender and rank salaries within each gender.
 
 ```sql
 WITH employee_salaries AS (
@@ -877,7 +892,7 @@ SELECT gender,
 FROM salary_summary;
 ```
 
-### Q71. Use a CTE as an intermediate step in a demographics-salary join.
+### Q71. ⭐ **Important** — Use a CTE as an intermediate step in a demographics-salary join.
 
 ```sql
 WITH employee_demographics AS (
